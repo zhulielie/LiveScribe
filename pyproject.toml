@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "livescribe"
+version = "1.0.0"
+description = "Zero-Disk-Bloat Live Stream Transcriber, LAN Distributed Whisper Pool & AI Insight Workbench"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "zhulielie" }]
+keywords = [
+  "whisper",
+  "live-transcription",
+  "subtitles",
+  "ram-disk",
+  "distributed-worker",
+  "sqlite-fts5",
+  "llm-insights",
+  "nas"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = []
+
+[project.optional-dependencies]
+faster-whisper = ["faster-whisper>=1.0.0"]
+yaml = ["PyYAML>=6.0"]
+dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://github.com/zhulielie/LiveScribe"
+Repository = "https://github.com/zhulielie/LiveScribe"
+Mirror = "https://gitee.com/zhulielie_admin/LiveScribe"
+Issues = "https://github.com/zhulielie/LiveScribe/issues"
+
+[project.scripts]
+livescribe = "livescribe.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["livescribe*"]
+
+[tool.setuptools.package-data]
+livescribe = ["packs/*.json", "web/*.html"]

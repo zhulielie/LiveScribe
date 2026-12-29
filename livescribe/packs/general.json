@@ -1,0 +1,40 @@
+{
+  "id": "general",
+  "name": "General Conference & Podcast",
+  "description": "Balanced clean-up and clarity pack for podcasts, interviews, and multi-topic livestreams.",
+  "language": "zh-en",
+  "prompt_prefix": "这是一段清晰流畅的中文或中英双语直播、播客与访谈音频，请准确输出标点与专业缩写。",
+  "hotwords": [
+    "Podcast",
+    "Q&A",
+    "Keynote",
+    "Workflow",
+    "Roadmap",
+    "Milestone",
+    "Open Source",
+    "MIT License"
+  ],
+  "insight_focus": [
+    "Executive summary",
+    "Main discussion chapters",
+    "Notable direct quotes",
+    "Action items & next steps"
+  ],
+  "rules": [
+    {
+      "canonical": "Q&A",
+      "aliases": ["Q and A", "Q & A"],
+      "category": "format"
+    },
+    {
+      "canonical": "Open Source",
+      "aliases": ["OpenSource", "开源OpenSource"],
+      "category": "general"
+    },
+    {
+      "canonical": "Roadmap",
+      "aliases": ["Road map", "路线图Roadmap"],
+      "category": "planning"
+    }
+  ]
+}

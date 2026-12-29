@@ -1,0 +1,60 @@
+{
+  "id": "finance",
+  "name": "Macro & Earnings Briefing",
+  "description": "Public earnings calls, macro policy briefings, and financial research webinars.",
+  "language": "zh-en",
+  "prompt_prefix": "这是一段公开财报电话会与宏观经济研究音频，常见术语包括：",
+  "hotwords": [
+    "EBITDA",
+    "Free Cash Flow",
+    "Gross Margin",
+    "CapEx",
+    "Guidance",
+    "CPI",
+    "PCE",
+    "Basis Points",
+    "Yield Curve",
+    "Duration",
+    "ROIC",
+    "YoY",
+    "QoQ"
+  ],
+  "insight_focus": [
+    "Key financial metrics & guidance changes",
+    "Management commentary & strategic drivers",
+    "Macro sensitivity & risk disclosures",
+    "Follow-up questions for due diligence"
+  ],
+  "rules": [
+    {
+      "canonical": "EBITDA",
+      "aliases": ["伊比达", "E B I T D A", "Ebitda"],
+      "category": "metric"
+    },
+    {
+      "canonical": "CapEx",
+      "aliases": ["资本开支Capex", "cap ex", "Capex"],
+      "category": "metric"
+    },
+    {
+      "canonical": "Free Cash Flow",
+      "aliases": ["自由现金流FCF", "Free Cashflow"],
+      "category": "metric"
+    },
+    {
+      "canonical": "Basis Points",
+      "aliases": ["基点bps", "basis point", "BasisPoints"],
+      "category": "macro"
+    },
+    {
+      "canonical": "Gross Margin",
+      "aliases": ["毛利率GrossMargin", "GrossMargin"],
+      "category": "metric"
+    },
+    {
+      "canonical": "ROIC",
+      "aliases": ["R O I C", "投入资本回报率ROIC"],
+      "category": "metric"
+    }
+  ]
+}

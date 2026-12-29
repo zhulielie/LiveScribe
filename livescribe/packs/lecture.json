@@ -1,0 +1,71 @@
+{
+  "id": "lecture",
+  "name": "University Lecture & Research",
+  "description": "Computer science, distributed systems, mathematics, and academic seminar sessions.",
+  "language": "zh-en",
+  "prompt_prefix": "这是一段大学计算机科学、分布式系统与数学课堂讲座音频，常见术语包括：",
+  "hotwords": [
+    "Raft",
+    "Paxos",
+    "LSM-Tree",
+    "B+Tree",
+    "MVCC",
+    "Write-Ahead Log",
+    "Linearizability",
+    "CAP Theorem",
+    "Quorum",
+    "Compaction",
+    "Bloom Filter",
+    "Gradient Descent",
+    "Eigenvalue",
+    "Transformer"
+  ],
+  "insight_focus": [
+    "Core theorems, invariants, and definitions",
+    "Worked examples & trade-off comparisons",
+    "Common exam / implementation pitfalls",
+    "Reading list & follow-up exercises"
+  ],
+  "rules": [
+    {
+      "canonical": "Raft",
+      "aliases": ["拉夫特", "Rough协议", "Rafts"],
+      "category": "consensus"
+    },
+    {
+      "canonical": "Paxos",
+      "aliases": ["帕克索斯", "Paxo", "Packsos"],
+      "category": "consensus"
+    },
+    {
+      "canonical": "LSM-Tree",
+      "aliases": ["LSM树", "LSM tree", "L S M Tree"],
+      "category": "storage"
+    },
+    {
+      "canonical": "Write-Ahead Log",
+      "aliases": ["预写日志WAL", "Write Ahead Log", "WAL日志"],
+      "category": "storage"
+    },
+    {
+      "canonical": "MVCC",
+      "aliases": ["M V C C", "多版本并发控制MVCC"],
+      "category": "database"
+    },
+    {
+      "canonical": "Linearizability",
+      "aliases": ["线性一致性Linearizability", "Linearizablity"],
+      "category": "theory"
+    },
+    {
+      "canonical": "Bloom Filter",
+      "aliases": ["布隆过滤", "BloomFilter", "Blom Filter"],
+      "category": "data-structure"
+    },
+    {
+      "canonical": "Quorum",
+      "aliases": ["多数派Quorum", "Quroum"],
+      "category": "consensus"
+    }
+  ]
+}

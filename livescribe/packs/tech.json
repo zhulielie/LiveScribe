@@ -1,0 +1,90 @@
+{
+  "id": "tech",
+  "name": "Tech & AI Engineering",
+  "description": "Cloud-native systems, LLM inference, GPU clusters, and software engineering talks.",
+  "language": "zh-en",
+  "prompt_prefix": "这是一段AI工程、云原生与分布式系统技术分享音频，常见术语包括：",
+  "hotwords": [
+    "Kubernetes",
+    "vLLM",
+    "PagedAttention",
+    "KV Cache",
+    "Whisper",
+    "FFmpeg",
+    "SQLite FTS5",
+    "ROCm",
+    "CUDA",
+    "TensorRT",
+    "Quantization",
+    "INT4",
+    "FP8",
+    "LoRA",
+    "RAG",
+    "OpenTelemetry",
+    "WebSocket",
+    "tmpfs"
+  ],
+  "insight_focus": [
+    "Architecture decisions & bottlenecks",
+    "Latency / throughput / memory metrics",
+    "Tooling & open-source stack mentioned",
+    "Actionable engineering takeaways"
+  ],
+  "rules": [
+    {
+      "canonical": "Kubernetes",
+      "aliases": ["酷伯奈提斯", "库伯奈提斯", "k8s集群", "Kubernets", "Kuberneties"],
+      "category": "infra"
+    },
+    {
+      "canonical": "vLLM",
+      "aliases": ["VLLM", "微LLM", "威LLM", "v llm"],
+      "category": "ai-inference"
+    },
+    {
+      "canonical": "PagedAttention",
+      "aliases": ["分页注意力", "PageAttention", "Paged Attention"],
+      "category": "ai-inference"
+    },
+    {
+      "canonical": "KV Cache",
+      "aliases": ["KV开雪", "KV缓存", "kv cache", "K V cache"],
+      "category": "ai-inference"
+    },
+    {
+      "canonical": "SQLite FTS5",
+      "aliases": ["SQL Lite FTS5", "SQLite FTS 5", "FTS五"],
+      "category": "storage"
+    },
+    {
+      "canonical": "whisper.cpp",
+      "aliases": ["Whisper CPP", "whisper cpp", "维斯帕CPP"],
+      "category": "asr"
+    },
+    {
+      "canonical": "FFmpeg",
+      "aliases": ["FF mpeg", "F F mpeg", "ffmpeg工具"],
+      "category": "media"
+    },
+    {
+      "canonical": "ROCm",
+      "aliases": ["RockM", "ROCM", "罗克M"],
+      "category": "gpu"
+    },
+    {
+      "canonical": "TensorRT",
+      "aliases": ["Tensor RT", "腾瑟RT", "TensoRT"],
+      "category": "ai-inference"
+    },
+    {
+      "canonical": "OpenTelemetry",
+      "aliases": ["Open Telemetry", "OpenTelmetry"],
+      "category": "observability"
+    },
+    {
+      "canonical": "tmpfs",
+      "aliases": ["temp fs", "tempfs", "内存盘tmpfs"],
+      "category": "storage"
+    }
+  ]
+}

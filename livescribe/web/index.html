@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LiveScribe — Zero-Disk-Bloat Live Stream Transcriber & AI Insight Workbench</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='15' font-weight='800' fill='%23ffffff' text-anchor='middle'%3ELS%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --bg-elev: #ffffff;
+      --bg-subtle: #efeae0;
+      --bg-hover: #eae3d6;
+      --border: #dfd8ca;
+      --border-strong: #cabfa9;
+      --text: #181a1f;
+      --text-muted: #59606d;
+      --text-soft: #7b8290;
+      --accent: #0f766e;
+      --accent-bg: #e6f4f1;
+      --accent-border: #99d5cc;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #f59e0b;
+      --live: #dc2626;
+      --live-bg: #fee2e2;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --shadow: 0 1px 2px rgba(24, 26, 31, 0.05), 0 8px 24px rgba(24, 26, 31, 0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-elev: #151b23;
+      --bg-subtle: #1c2430;
+      --bg-hover: #222c3a;
+      --border: #283344;
+      --border-strong: #394860;
+      --text: #e7edf6;
+      --text-muted: #98a6bb;
+      --text-soft: #718096;
+      --accent: #2dd4bf;
+      --accent-bg: rgba(45, 212, 191, 0.13);
+      --accent-border: rgba(45, 212, 191, 0.35);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --live: #f87171;
+      --live-bg: rgba(248, 113, 113, 0.16);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+    html[data-theme="dark"] .brand-icon { color: #072220; }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .pill-live {
+      background: var(--live-bg);
+      color: var(--live);
+      border-color: transparent;
+    }
+    .pill-demo {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+    .pill-accent {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .pill-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: transparent;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+    .dot-pulse { animation: pulse 1.8s infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      max-width: 440px;
+      min-width: 0;
+    }
+    .search-input {
+      width: 100%;
+      padding: 7px 34px 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-kbd {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 5px;
+      pointer-events: none;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-height: 360px;
+      overflow-y: auto;
+      z-index: 45;
+      display: none;
+    }
+    .search-dropdown.open { display: block; }
+    .search-hit {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .search-hit:last-child { border-bottom: none; }
+    .search-hit:hover { background: var(--bg-subtle); }
+    .search-hit-meta {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .search-hit-text { font-size: 13px; color: var(--text); }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ram-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    html[data-theme="dark"] .btn-primary { color: #072220; }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    /* Main Layout */
+    .shell {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 18px;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sidebar-title {
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    html[data-theme="dark"] .filter-chip.active { color: #072220; }
+
+    .session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .session-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .session-card:hover { background: var(--bg-subtle); }
+    .session-card.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+    .session-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .session-card-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+    .session-card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+    .session-card-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-soft);
+      font-family: var(--font-mono);
+    }
+
+    /* Main Panel */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+      min-width: 0;
+    }
+    .session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .session-h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .session-meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+    .session-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Subtitles Stream */
+    .sub-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .subtitle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .subtitle-row {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .subtitle-row.flash {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+    .ts-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      border-radius: 6px;
+      padding: 3px 6px;
+      text-align: center;
+      align-self: start;
+    }
+    .seg-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .seg-speaker { font-weight: 700; color: var(--text); }
+    .seg-text { font-size: 14.5px; line-height: 1.65; word-break: break-word; }
+    .diff-token {
+      display: inline-block;
+      background: var(--accent-bg);
+      border-bottom: 2px solid var(--accent);
+      color: var(--text);
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .diff-orig {
+      font-size: 11px;
+      color: var(--amber);
+      text-decoration: line-through;
+      margin-left: 4px;
+      font-weight: 500;
+    }
+    .diff-list {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .diff-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+      font-family: var(--font-mono);
+    }
+
+    /* Insights Grid */
+    .insight-summary {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      font-size: 14.5px;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .panel-box {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 13px 15px;
+      min-width: 0;
+    }
+    .panel-box h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .clean-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .chapter-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 8px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .chapter-item:hover { border-color: var(--accent); }
+    .quote-card {
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg-elev);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+    }
+
+    /* KPIs & Meters */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-family: var(--font-mono);
+    }
+    .kpi-sub { font-size: 11.5px; color: var(--text-soft); margin-top: 2px; }
+
+    .meter-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+    .meter-fill.warn { background: var(--amber); }
+
+    /* Workers & Tables */
+    .worker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .worker-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 13px;
+      min-width: 0;
+    }
+    .code-box {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--text-muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      background: var(--text);
+      color: var(--bg-elev);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 22, 0.55);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+      .insight-grid, .worker-grid { grid-template-columns: minmax(0, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .topbar { padding: 10px 12px; }
+      .brand-sub { display: none; }
+      .search-wrap { order: 3; flex: 1 1 100%; max-width: none; }
+      .subtitle-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+      .card { padding: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">LS</div>
+      <div>
+        <div class="brand-title">
+          <span>LiveScribe</span>
+          <span id="modePill" class="pill pill-accent">LOCAL</span>
+        </div>
+        <div class="brand-sub">Zero-Disk-Bloat Live Transcriber &amp; AI Insights</div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="search" placeholder="FTS5 全文检索字幕与观点 (按 / 聚焦)..." aria-label="Full-text search" />
+      <span class="search-kbd">/</span>
+      <div id="searchDropdown" class="search-dropdown" role="listbox"></div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="ramMiniBtn" class="ram-chip" type="button" title="Open Zero-Disk Guard">
+        <span class="dot"></span>
+        <span id="ramMiniText">RAM Guard · 0 MB / 512 MB</span>
+      </button>
+      <button id="demoTickBtn" class="btn btn-primary btn-sm" type="button" style="display:none;">
+        ⚡ 模拟实时切片
+      </button>
+      <button id="themeBtn" class="btn btn-sm" type="button" title="Switch Theme">🌙 夜间</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span class="sidebar-title">直播频道与会话</span>
+        <button id="newSessionBtn" class="btn btn-sm" type="button">+ 新建</button>
+      </div>
+      <div id="domainFilters" class="chip-row"></div>
+      <div id="sessionList" class="session-list"></div>
+    </aside>
+
+    <section class="workspace">
+      <div class="card">
+        <div class="session-header">
+          <div style="min-width:0;flex:1 1 320px;">
+            <h1 id="sessionTitle" class="session-h1">Loading LiveScribe...</h1>
+            <div id="sessionMeta" class="session-meta"></div>
+          </div>
+          <div class="session-actions">
+            <select id="packSelect" class="btn btn-sm" aria-label="Domain Pack"></select>
+            <button id="analyzeBtn" class="btn btn-primary btn-sm" type="button">✨ 提炼 AI 纪要</button>
+            <button id="exportMdBtn" class="btn btn-sm" type="button">导出 MD</button>
+            <button id="exportSrtBtn" class="btn btn-sm" type="button">SRT</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="subtitles" role="tab" type="button">实时字幕 <span id="tabSubCount" class="pill">0</span></button>
+          <button class="tab-btn" data-tab="insights" role="tab" type="button">AI 观点纪要</button>
+          <button class="tab-btn" data-tab="workers" role="tab" type="button">局域网 GPU 集群 <span id="tabWorkerCount" class="pill">0</span></button>
+          <button class="tab-btn" data-tab="buffer" role="tab" type="button">零爆盘内存守卫</button>
+        </div>
+
+        <!-- TAB 1: Live Subtitles -->
+        <div id="pane-subtitles" class="tab-pane active">
+          <div class="sub-toolbar">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;">
+                <input id="showDiffsToggle" type="checkbox" checked />
+                <span>高亮领域术语自动纠偏 (Diff)</span>
+              </label>
+              <span id="diffSummaryBadge" class="pill pill-accent">0 处术语纠偏</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input id="quickText" type="text" placeholder="测试实时术语纠偏，例如：VLLM 的 KV开雪 优化..." style="padding:5px 9px;border-radius:7px;border:1px solid var(--border);background:var(--bg-elev);min-width:220px;" />
+              <button id="quickIngestBtn" class="btn btn-sm" type="button">入队测试</button>
+            </div>
+          </div>
+          <div id="subtitleList" class="subtitle-list"></div>
+        </div>
+
+        <!-- TAB 2: AI Insights -->
+        <div id="pane-insights" class="tab-pane">
+          <div id="insightBody"></div>
+        </div>
+
+        <!-- TAB 3: Distributed LAN GPU Cluster -->
+        <div id="pane-workers" class="tab-pane">
+          <div id="workerKpis" class="kpi-grid"></div>
+          <div id="workerCards" class="worker-grid"></div>
+          <div class="panel-box" style="margin-bottom:14px;">
+            <h3>局域网闲置 GPU 一键接入命令 (Pull-Lease + Bearer Token)</h3>
+            <div id="workerJoinCmd" class="code-box"></div>
+          </div>
+          <div class="panel-box">
+            <h3>分布式切片任务队列与租约状态</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>任务 ID</th>
+                    <th>切片</th>
+                    <th>词包</th>
+                    <th>节点</th>
+                    <th>状态 / 进度</th>
+                    <th>租约到期</th>
+                  </tr>
+                </thead>
+                <tbody id="workerTaskRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Zero-Disk-Bloat RAM Buffer Guard -->
+        <div id="pane-buffer" class="tab-pane">
+          <div id="bufferKpis" class="kpi-grid"></div>
+          <div class="panel-box" style="margin-bottom:14px;">
+            <h3>
+              <span>滚动缓冲配额水位 (--max-disk-mb 硬熔断)</span>
+              <span id="bufferCapLabel" class="pill pill-accent">0 / 512 MB</span>
+            </h3>
+            <div class="meter-track"><div id="bufferMeterFill" class="meter-fill" style="width:0%"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <label for="capInput" style="font-size:12.5px;color:var(--text-muted);">硬配额上限 (MB):</label>
+                <input id="capInput" type="number" min="16" max="16384" value="512" style="width:92px;padding:5px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg-elev);" />
+                <button id="dryRunCleanupBtn" class="btn btn-sm" type="button">模拟清理 (Dry-Run)</button>
+                <button id="runCleanupBtn" class="btn btn-primary btn-sm" type="button">立即执行配额清理</button>
+              </div>
+              <span id="bufferPathLabel" style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-soft);"></span>
+            </div>
+          </div>
+          <div class="insight-grid">
+            <div class="panel-box">
+              <h3>宿主机内存盘 / 临时盘探测</h3>
+              <div id="candidateList"></div>
+            </div>
+            <div class="panel-box">
+              <h3>自动转完即删记录 (Zero-Disk-Bloat 账本)</h3>
+              <div id="cleanupLogList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create Channel / Session Modal -->
+  <div id="newSessionModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 style="margin:0 0 12px;font-size:16px;">新建直播 / 转写会话</h2>
+      <div class="field">
+        <label for="newTitle">会话标题</label>
+        <input id="newTitle" type="text" placeholder="例如：Weekly Systems Architecture Sync" />
+      </div>
+      <div class="field">
+        <label for="newChannel">频道名称</label>
+        <input id="newChannel" type="text" placeholder="例如：Engineering Stage" />
+      </div>
+      <div class="field">
+        <label for="newDomain">领域词包 (Domain Pack)</label>
+        <select id="newDomain"></select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button id="cancelModalBtn" class="btn btn-sm" type="button">取消</button>
+        <button id="createSessionSubmit" class="btn btn-primary btn-sm" type="button">创建会话</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bearer Token Prompt Modal (when exposed on non-loopback host) -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 style="margin:0 0 8px;font-size:16px;">需要 API 访问令牌</h2>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">当前实例运行在非环回网卡上，请输入启动时配置的 Bearer Token。</p>
+      <div class="field">
+        <label for="authTokenInput">Bearer Token</label>
+        <input id="authTokenInput" type="password" placeholder="LIVESCRIBE_API_TOKEN" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="authSubmitBtn" class="btn btn-primary btn-sm" type="button">解锁工作台</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const state = {
+        overview: null,
+        activeSessionId: null,
+        activeDetail: null,
+        sessionRequestSeq: 0,
+        domainFilter: "all",
+        activeTab: "subtitles",
+        showDiffs: true,
+        autoRefresh: true,
+        apiToken: sessionStorage.getItem("livescribe_token") || "",
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function applyTheme(theme) {
+        const t = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem("livescribe_theme", t);
+        $("themeBtn").textContent = t === "dark" ? "☀️ 暖白纸" : "🌙 夜间";
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialTheme = urlParams.get("theme") || localStorage.getItem("livescribe_theme") || "light";
+      applyTheme(initialTheme);
+      if (urlParams.get("tab")) {
+        state.activeTab = urlParams.get("tab");
+      }
+
+      async function apiFetch(path, options = {}) {
+        const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+        if (state.apiToken) {
+          headers["Authorization"] = "Bearer " + state.apiToken;
+        }
+        const resp = await fetch(path, Object.assign({}, options, { headers }));
+        if (resp.status === 401) {
+          $("authModal").classList.add("open");
+          throw new Error("Unauthorized");
+        }
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data.error || "Request failed (" + resp.status + ")");
+        }
+        return data;
+      }
+
+      function setTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".tab-pane").forEach((p) => {
+          p.classList.toggle("active", p.id === "pane-" + tabName);
+        });
+      }
+
+      function renderHighlightedText(text, corrections) {
+        if (!state.showDiffs || !Array.isArray(corrections) || corrections.length === 0) {
+          return escapeHtml(text);
+        }
+        // Slice by Unicode code points (Array.from) so Python string indices align with supplementary Unicode chars.
+        const chars = Array.from(String(text ?? ""));
+        const sorted = corrections
+          .filter((c) => typeof c.start === "number" && typeof c.end === "number" && c.end > c.start && c.end <= chars.length)
+          .sort((a, b) => a.start - b.start);
+        if (sorted.length === 0) return escapeHtml(text);
+
+        let html = "";
+        let cursor = 0;
+        for (const span of sorted) {
+          if (span.start < cursor) continue;
+          html += escapeHtml(chars.slice(cursor, span.start).join(""));
+          html += '<span class="diff-token" title="' +
+            escapeHtml(span.original + " → " + span.corrected + " (" + span.category + ")") +
+            '">' + escapeHtml(chars.slice(span.start, span.end).join("")) +
+            '<span class="diff-orig">' + escapeHtml(span.original) + "</span></span>";
+          cursor = span.end;
+        }
+        html += escapeHtml(chars.slice(cursor).join(""));
+        return html;
+      }
+
+      function renderSidebar() {
+        const ov = state.overview;
+        if (!ov) return;
+
+        // Domain filter chips
+        const filterEl = $("domainFilters");
+        const domains = ["all", ...ov.packs.map((p) => p.id)];
+        filterEl.innerHTML = domains
+          .map((d) => '<button type="button" class="filter-chip ' + (state.domainFilter === d ? "active" : "") + '" data-domain="' + escapeHtml(d) + '">' + escapeHtml(d === "all" ? "全部" : d) + "</button>")
+          .join("");
+        filterEl.querySelectorAll(".filter-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.domainFilter = btn.dataset.domain;
+            renderSidebar();
+          });
+        });
+
+        // Sessions list
+        const listEl = $("sessionList");
+        const filtered = ov.sessions.filter((s) => state.domainFilter === "all" || s.domain_pack === state.domainFilter);
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-soft);">暂无匹配的会话</div>';
+          return;
+        }
+        listEl.innerHTML = filtered
+          .map((s) => {
+            const isLive = s.status === "live";
+            const savedGb = (s.cleaned_bytes / (1024 ** 3)).toFixed(1);
+            return (
+              '<div class="session-card ' + (s.session_id === state.activeSessionId ? "active" : "") + '" data-sid="' + escapeHtml(s.session_id) + '">' +
+                '<div class="session-card-top">' +
+                  '<span class="pill ' + (isLive ? "pill-live" : "pill-ok") + '">' +
+                    '<span class="dot ' + (isLive ? "dot-pulse" : "") + '"></span>' +
+                    (isLive ? "LIVE" : escapeHtml(s.status.toUpperCase())) +
+                  "</span>" +
+                  '<span class="pill">' + escapeHtml(s.domain_pack) + "</span>" +
+                "</div>" +
+                '<div class="session-card-title">' + escapeHtml(s.title) + "</div>" +
+                '<div class="session-card-sub">' + escapeHtml(s.channel_name) + "</div>" +
+                '<div class="session-card-stats">' +
+                  "<span>⏱ " + escapeHtml(s.duration_label) + "</span>" +
+                  "<span>¶ " + s.total_segments + " 段</span>" +
+                  "<span>✓ " + s.correction_count + " 纠偏</span>" +
+                  (s.cleaned_bytes > 0 ? "<span>💾 省 " + savedGb + " GB</span>" : "") +
+                "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        listEl.querySelectorAll(".session-card").forEach((card) => {
+          card.addEventListener("click", () => loadSession(card.dataset.sid));
+        });
+      }
+
+      function renderSessionDetail() {
+        const detail = state.activeDetail;
+        const ov = state.overview;
+        if (!detail || !ov) return;
+        const s = detail.session;
+        const segments = detail.segments || [];
+        const insight = detail.insight;
+
+        $("sessionTitle").textContent = s.title;
+        const isLive = s.status === "live";
+        $("sessionMeta").innerHTML =
+          '<span class="pill ' + (isLive ? "pill-live" : "pill-ok") + '"><span class="dot ' + (isLive ? "dot-pulse" : "") + '"></span>' + (isLive ? "LIVE 转写中" : "已完成") + "</span>" +
+          "<span>频道：<strong>" + escapeHtml(s.channel_name) + "</strong></span>" +
+          "<span>ASR：<code>" + escapeHtml(s.asr_backend) + " / " + escapeHtml(s.asr_model) + "</code></span>" +
+          "<span>时长：" + escapeHtml(s.duration_label) + "</span>";
+
+        // Domain pack selector
+        const sel = $("packSelect");
+        sel.innerHTML = ov.packs
+          .map((p) => '<option value="' + escapeHtml(p.id) + '"' + (p.id === s.domain_pack ? " selected" : "") + ">词包: " + escapeHtml(p.name) + "</option>")
+          .join("");
+
+        $("tabSubCount").textContent = String(segments.length);
+        $("diffSummaryBadge").textContent = s.correction_count + " 处术语纠偏";
+
+        // Subtitles list
+        const subEl = $("subtitleList");
+        if (segments.length === 0) {
+          subEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--text-soft);">等待音频切片进入，或在上方输入框测试术语纠偏。</div>';
+        } else {
+          subEl.innerHTML = segments
+            .map((seg) => {
+              const diffs = seg.corrections || [];
+              const diffChips = state.showDiffs && diffs.length
+                ? '<div class="diff-list">' + diffs.map((d) => '<span class="diff-chip">' + escapeHtml(d.original) + " → " + escapeHtml(d.corrected) + "</span>").join("") + "</div>"
+                : "";
+              return (
+                '<article class="subtitle-row" id="seg-' + seg.id + '" data-start="' + seg.start_sec + '">' +
+                  '<div class="ts-badge">' + escapeHtml(seg.timestamp_label) + "</div>" +
+                  "<div>" +
+                    '<div class="seg-head">' +
+                      (seg.speaker ? '<span class="seg-speaker">' + escapeHtml(seg.speaker) + "</span>" : "") +
+                      "<span>Chunk #" + seg.chunk_index + "</span>" +
+                      "<span>置信度 " + Math.round((seg.confidence || 0.95) * 100) + "%</span>" +
+                    "</div>" +
+                    '<div class="seg-text">' + renderHighlightedText(seg.text, diffs) + "</div>" +
+                    diffChips +
+                  "</div>" +
+                "</article>"
+              );
+            })
+            .join("");
+        }
+
+        // AI Insights pane
+        const insEl = $("insightBody");
+        if (!insight) {
+          insEl.innerHTML =
+            '<div style="padding:28px;text-align:center;color:var(--text-muted);">' +
+            "<p>当前会话尚未生成结构化 AI 观点纪要。</p>" +
+            '<button class="btn btn-primary" id="inlineAnalyzeBtn" type="button">✨ 立即提炼结构化纪要</button></div>';
+          const btn = $("inlineAnalyzeBtn");
+          if (btn) btn.addEventListener("click", triggerAnalyze);
+        } else {
+          const topicsHtml = (insight.topics || [])
+            .map((t) => '<span class="pill pill-accent">' + escapeHtml(t) + "</span>")
+            .join(" ");
+          const takeawaysHtml = (insight.key_takeaways || [])
+            .map((x) => "<li>" + escapeHtml(x) + "</li>")
+            .join("");
+          const chaptersHtml = (insight.chapters || [])
+            .map((c) =>
+              '<div class="chapter-item" data-jump="' + Number(c.start_sec || 0) + '">' +
+                '<span class="ts-badge">' + escapeHtml(c.timestamp || "00:00") + "</span>" +
+                "<div><div style='font-weight:700;'>" + escapeHtml(c.title) + "</div><div style='font-size:12.5px;color:var(--text-muted);'>" + escapeHtml(c.summary) + "</div></div>" +
+              "</div>"
+            )
+            .join("");
+          const quotesHtml = (insight.timestamped_quotes || [])
+            .map((q) =>
+              '<blockquote class="quote-card">' +
+                '<div>“' + escapeHtml(q.quote) + '”</div>' +
+                '<div style="font-style:normal;font-size:11.5px;color:var(--text-muted);margin-top:4px;">' + escapeHtml(q.timestamp || "00:00") + (q.context ? " · " + escapeHtml(q.context) : "") + "</div>" +
+              "</blockquote>"
+            )
+            .join("");
+          const actionsHtml = (insight.action_items || [])
+            .map((a) => "<li>" + escapeHtml(a) + "</li>")
+            .join("");
+
+          insEl.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                '<span class="pill">引擎: ' + escapeHtml(insight.provider + " · " + insight.model) + "</span>" +
+                topicsHtml +
+              "</div>" +
+              '<button id="copyMdBtn" class="btn btn-sm" type="button">复制 Markdown</button>' +
+            "</div>" +
+            '<div class="insight-summary"><strong>核心摘要：</strong>' + escapeHtml(insight.summary) + "</div>" +
+            '<div class="insight-grid">' +
+              '<div class="panel-box"><h3>关键观点 (Key Takeaways)</h3><ul class="clean-list">' + takeawaysHtml + "</ul></div>" +
+              '<div class="panel-box"><h3>章节时间轴 (点击跳回字幕)</h3>' + chaptersHtml + "</div>" +
+              '<div class="panel-box"><h3>时间戳金句摘录</h3>' + (quotesHtml || '<div style="color:var(--text-soft);">暂无摘录</div>') + "</div>" +
+              '<div class="panel-box"><h3>后续行动项 (Action Items)</h3><ul class="clean-list">' + actionsHtml + "</ul></div>" +
+            "</div>";
+
+          $("copyMdBtn").addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(insight.markdown || insight.summary);
+              toast("已复制 Markdown 纪要");
+            } catch (_) {
+              toast("请使用右上角「导出 MD」下载文件");
+            }
+          });
+          insEl.querySelectorAll(".chapter-item").forEach((el) => {
+            el.addEventListener("click", () => jumpToTime(Number(el.dataset.jump || 0)));
+          });
+        }
+      }
+
+      function renderWorkers() {
+        const cluster = state.overview && state.overview.cluster;
+        if (!cluster) return;
+        const sum = cluster.summary;
+        $("tabWorkerCount").textContent = String(sum.online_workers);
+
+        $("workerKpis").innerHTML =
+          '<div class="kpi"><div class="kpi-label">在线 GPU/CPU 节点</div><div class="kpi-value">' + sum.online_workers + " / " + sum.total_workers + '</div><div class="kpi-sub">Pull-Lease 分布式池</div></div>' +
+          '<div class="kpi"><div class="kpi-label">执行中租约</div><div class="kpi-value">' + sum.active_tasks + '</div><div class="kpi-sub">租约超时 ' + cluster.lease_seconds + "s 自动重排</div></div>" +
+          '<div class="kpi"><div class="kpi-label">待领取切片</div><div class="kpi-value">' + sum.pending_tasks + '</div><div class="kpi-sub">按优先级排序调度</div></div>' +
+          '<div class="kpi"><div class="kpi-label">累计完成切片</div><div class="kpi-value">' + cluster.workers.reduce((acc, w) => acc + (w.completed_tasks || 0), 0) + '</div><div class="kpi-sub">零硬盘残留回收</div></div>';
+
+        $("workerCards").innerHTML = cluster.workers
+          .map((w) => {
+            const busy = w.status === "busy";
+            const m = w.metrics || {};
+            const metricBits = [];
+            if (m.gpu_util_pct !== undefined) metricBits.push("GPU " + m.gpu_util_pct + "%");
+            if (m.vram_used_gb !== undefined) metricBits.push("VRAM " + m.vram_used_gb + " GB");
+            if (m.rtf !== undefined) metricBits.push("RTF " + m.rtf + "x");
+            return (
+              '<div class="worker-card">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+                  '<strong style="font-size:14px;">' + escapeHtml(w.display_name) + "</strong>" +
+                  '<span class="pill ' + (busy ? "pill-demo" : "pill-ok") + '">' + escapeHtml(w.status.toUpperCase()) + "</span>" +
+                "</div>" +
+                '<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">' + escapeHtml(w.gpu_class) + "</div>" +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11.5px;color:var(--text-soft);">' +
+                  "<span>Score " + w.gpu_score + "</span>" +
+                  "<span>Load " + w.current_load + "/" + w.max_concurrency + "</span>" +
+                  "<span>Done " + w.completed_tasks + "</span>" +
+                "</div>" +
+                (metricBits.length ? '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' + metricBits.map((b) => '<span class="pill">' + escapeHtml(b) + "</span>").join("") + "</div>" : "") +
+              "</div>"
+            );
+          })
+          .join("");
+
+        const origin = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost")
+          ? "http://<SERVER_LAN_IP>:8765"
+          : window.location.origin;
+        $("workerJoinCmd").textContent =
+          "livescribe worker --server " + origin + " --token <YOUR_LIVESCRIBE_API_TOKEN> --gpu-class \"RTX 4090\" --gpu-score 240";
+
+        const rowsEl = $("workerTaskRows");
+        if (!cluster.tasks || cluster.tasks.length === 0) {
+          rowsEl.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-soft);">暂无队列任务</td></tr>';
+        } else {
+          rowsEl.innerHTML = cluster.tasks
+            .map((t) =>
+              "<tr>" +
+                "<td><code>" + escapeHtml(t.task_id) + "</code></td>" +
+                "<td>#" + t.chunk_index + " (" + Math.round(t.duration_sec) + "s)</td>" +
+                '<td><span class="pill">' + escapeHtml(t.domain_pack) + "</span></td>" +
+                "<td>" + escapeHtml(t.assigned_worker_id || "—") + "</td>" +
+                '<td><span class="pill ' + (t.status === "completed" ? "pill-ok" : t.status === "processing" || t.status === "leased" ? "pill-accent" : "") + '">' + escapeHtml(t.status) + " " + t.progress + "%</span></td>" +
+                '<td style="font-family:var(--font-mono);font-size:11.5px;">' + escapeHtml(t.lease_expires_at || "—") + "</td>" +
+              "</tr>"
+            )
+            .join("");
+        }
+      }
+
+      function renderBuffer() {
+        const b = state.overview && state.overview.buffer;
+        if (!b) return;
+        $("ramMiniText").textContent = "RAM 守卫 · " + b.used_mb + " / " + b.max_disk_mb + " MB · 已省 " + b.total_freed_gb + " GB";
+        $("bufferCapLabel").textContent = b.used_mb + " MB / " + b.max_disk_mb + " MB (" + b.utilization_pct + "%)";
+        $("capInput").value = String(b.max_disk_mb);
+        $("bufferPathLabel").textContent = b.storage_kind.toUpperCase() + " · " + b.buffer_dir;
+
+        const fill = $("bufferMeterFill");
+        fill.style.width = Math.max(2, Math.min(100, b.utilization_pct)) + "%";
+        fill.classList.toggle("warn", b.utilization_pct >= 75);
+
+        $("bufferKpis").innerHTML =
+          '<div class="kpi"><div class="kpi-label">当前缓冲占用</div><div class="kpi-value">' + b.used_mb + ' MB</div><div class="kpi-sub">在途切片 ' + b.buffered_files + " 个</div></div>" +
+          '<div class="kpi"><div class="kpi-label">累计避免爆盘</div><div class="kpi-value">' + b.total_freed_gb + ' GB</div><div class="kpi-sub">自动回收 ' + b.total_cleaned_files + " 段原始音频</div></div>" +
+          '<div class="kpi"><div class="kpi-label">缓冲介质类型</div><div class="kpi-value">' + escapeHtml(b.storage_kind.toUpperCase()) + '</div><div class="kpi-sub">转完即删: ' + (b.auto_cleanup ? "已启用" : "已暂停") + "</div></div>" +
+          '<div class="kpi"><div class="kpi-label">宿主机可用空间</div><div class="kpi-value">' + b.mount_free_gb + ' GB</div><div class="kpi-sub">总容量 ' + b.mount_total_gb + " GB</div></div>";
+
+        $("candidateList").innerHTML = (b.candidates || [])
+          .map((c) =>
+            '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);gap:8px;">' +
+              '<div><code>' + escapeHtml(c.path) + '</code> <span class="pill">' + escapeHtml(c.kind) + "</span></div>" +
+              '<span class="pill ' + (c.available ? "pill-ok" : "") + '">' + (c.available ? "可用 · " + Math.round(c.free_mb) + " MB free" : escapeHtml(c.error || "不可用")) + "</span>" +
+            "</div>"
+          )
+          .join("");
+
+        const events = b.recent_events || [];
+        $("cleanupLogList").innerHTML = events.length
+          ? events
+              .map((ev) =>
+                '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);gap:8px;font-size:12.5px;">' +
+                  '<span><span class="pill">' + escapeHtml(ev.reason) + "</span> 清理 " + ev.deleted_count + " 段</span>" +
+                  '<strong style="font-family:var(--font-mono);color:var(--accent);">-' + ev.freed_mb + " MB</strong>" +
+                "</div>"
+              )
+              .join("")
+          : '<div style="color:var(--text-soft);padding:10px 0;">暂无清理记录</div>';
+      }
+
+      function jumpToTime(targetSec) {
+        setTab("subtitles");
+        const rows = Array.from(document.querySelectorAll(".subtitle-row"));
+        let best = null;
+        for (const r of rows) {
+          const st = Number(r.dataset.start || 0);
+          if (best === null || Math.abs(st - targetSec) < Math.abs(Number(best.dataset.start || 0) - targetSec)) {
+            best = r;
+          }
+        }
+        if (best) {
+          best.scrollIntoView({ behavior: "smooth", block: "center" });
+          best.classList.add("flash");
+          setTimeout(() => best.classList.remove("flash"), 1600);
+        }
+      }
+
+      async function loadOverview(keepSelection = true) {
+        const data = await apiFetch("/api/overview");
+        state.overview = data;
+
+        const modePill = $("modePill");
+        if (data.demo_mode) {
+          modePill.textContent = "DEMO SANDBOX";
+          modePill.className = "pill pill-demo";
+          $("demoTickBtn").style.display = "inline-flex";
+        } else {
+          modePill.textContent = "v" + data.version;
+          modePill.className = "pill pill-accent";
+          $("demoTickBtn").style.display = "none";
+        }
+
+        const newDom = $("newDomain");
+        newDom.innerHTML = data.packs
+          .map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + " (" + escapeHtml(p.id) + ")</option>")
+          .join("");
+
+        renderSidebar();
+        renderWorkers();
+        renderBuffer();
+
+        if (!keepSelection || !state.activeSessionId) {
+          if (data.sessions.length > 0) {
+            await loadSession(data.sessions[0].session_id);
+          }
+        } else {
+          await loadSession(state.activeSessionId);
+        }
+      }
+
+      async function loadSession(sessionId) {
+        const reqSeq = ++state.sessionRequestSeq;
+        state.activeSessionId = sessionId;
+        state.activeDetail = null;
+        renderSidebar();
+        $("subtitleList").innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-soft);">正在加载会话字幕...</div>';
+        $("insightBody").innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-soft);">正在加载 AI 观点纪要...</div>';
+        try {
+          const detail = await apiFetch("/api/sessions/" + encodeURIComponent(sessionId));
+          if (reqSeq !== state.sessionRequestSeq || state.activeSessionId !== sessionId) {
+            return;
+          }
+          state.activeDetail = detail;
+          renderSessionDetail();
+        } catch (err) {
+          if (reqSeq === state.sessionRequestSeq && state.activeSessionId === sessionId) {
+            $("subtitleList").innerHTML = '<div style="padding:24px;text-align:center;color:var(--live);">会话加载失败：' + escapeHtml(err.message) + "</div>";
+          }
+        }
+      }
+
+      async function triggerAnalyze() {
+        if (!state.activeSessionId) return;
+        const targetSid = state.activeSessionId;
+        const targetSeq = state.sessionRequestSeq;
+        $("analyzeBtn").disabled = true;
+        try {
+          const res = await apiFetch("/api/sessions/" + encodeURIComponent(targetSid) + "/analyze", {
+            method: "POST",
+            body: "{}",
+          });
+          if (
+            state.activeSessionId === targetSid &&
+            state.sessionRequestSeq === targetSeq &&
+            state.activeDetail &&
+            state.activeDetail.session &&
+            state.activeDetail.session.session_id === targetSid
+          ) {
+            state.activeDetail.insight = res.insight;
+            renderSessionDetail();
+            setTab("insights");
+          }
+          toast("AI 结构化纪要已更新");
+        } catch (err) {
+          toast("分析失败: " + err.message);
+        } finally {
+          $("analyzeBtn").disabled = false;
+        }
+      }
+
+      // Wire events
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setTab(btn.dataset.tab));
+      });
+      $("ramMiniBtn").addEventListener("click", () => setTab("buffer"));
+      $("themeBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+      $("showDiffsToggle").addEventListener("change", (e) => {
+        state.showDiffs = e.target.checked;
+        renderSessionDetail();
+      });
+      $("analyzeBtn").addEventListener("click", triggerAnalyze);
+
+      $("packSelect").addEventListener("change", async (e) => {
+        if (!state.activeSessionId) return;
+        try {
+          await apiFetch("/api/sessions/" + encodeURIComponent(state.activeSessionId), {
+            method: "PATCH",
+            body: JSON.stringify({ domain_pack: e.target.value }),
+          });
+          await loadOverview(true);
+          toast("已切换领域词包: " + e.target.value);
+        } catch (err) {
+          toast("切换失败: " + err.message);
+        }
+      });
+
+      $("quickIngestBtn").addEventListener("click", async () => {
+        const val = $("quickText").value.trim();
+        if (!val || !state.activeSessionId) return;
+        try {
+          await apiFetch("/api/sessions/" + encodeURIComponent(state.activeSessionId) + "/segments", {
+            method: "POST",
+            body: JSON.stringify({ text: val, speaker: "Live Test" }),
+          });
+          $("quickText").value = "";
+          await loadOverview(true);
+          toast("已写入字幕并执行领域术语纠偏");
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+
+      async function downloadExport(fmt) {
+        const targetSid = state.activeSessionId;
+        if (!targetSid) return;
+        const headers = {};
+        if (state.apiToken) {
+          headers["Authorization"] = "Bearer " + state.apiToken;
+        }
+        try {
+          const resp = await fetch(
+            "/api/sessions/" + encodeURIComponent(targetSid) + "/export?format=" + encodeURIComponent(fmt),
+            { headers }
+          );
+          if (resp.status === 401) {
+            $("authModal").classList.add("open");
+            return;
+          }
+          if (!resp.ok) {
+            throw new Error("Export failed (" + resp.status + ")");
+          }
+          const blob = await resp.blob();
+          const ext = fmt === "srt" ? "srt" : (fmt === "txt" ? "txt" : "md");
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = targetSid + "." + ext;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast("已导出 " + ext.toUpperCase() + " 文件");
+        } catch (err) {
+          toast("导出失败: " + err.message);
+        }
+      }
+
+      $("exportMdBtn").addEventListener("click", () => downloadExport("markdown"));
+      $("exportSrtBtn").addEventListener("click", () => downloadExport("srt"));
+
+      $("demoTickBtn").addEventListener("click", async () => {
+        try {
+          const res = await apiFetch("/api/demo/tick", { method: "POST", body: "{}" });
+          state.activeSessionId = res.session.session_id;
+          await loadOverview(true);
+          setTab("subtitles");
+          toast("已模拟实时切片转写，纠偏 " + (res.segment.corrections || []).length + " 处并自动清理音频");
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+
+      async function runBufferCleanup(dryRun) {
+        const capVal = Number($("capInput").value || 512);
+        try {
+          const res = await apiFetch("/api/buffer/cleanup", {
+            method: "POST",
+            body: JSON.stringify({ dry_run: dryRun, max_disk_mb: capVal }),
+          });
+          state.overview.buffer = res.buffer;
+          renderBuffer();
+          const rep = res.report;
+          toast((dryRun ? "[Dry-Run] " : "") + "可/已回收 " + rep.deleted_count + " 段 (" + rep.freed_mb + " MB)");
+        } catch (err) {
+          toast(err.message);
+        }
+      }
+      $("dryRunCleanupBtn").addEventListener("click", () => runBufferCleanup(true));
+      $("runCleanupBtn").addEventListener("click", () => runBufferCleanup(false));
+
+      // Create Session modal
+      $("newSessionBtn").addEventListener("click", () => $("newSessionModal").classList.add("open"));
+      $("cancelModalBtn").addEventListener("click", () => $("newSessionModal").classList.remove("open"));
+      $("createSessionSubmit").addEventListener("click", async () => {
+        const title = $("newTitle").value.trim();
+        const channel = $("newChannel").value.trim() || "Custom Channel";
+        const domain = $("newDomain").value || "tech";
+        if (!title) { toast("请输入会话标题"); return; }
+        try {
+          const res = await apiFetch("/api/sessions", {
+            method: "POST",
+            body: JSON.stringify({ title, channel_name: channel, domain_pack: domain }),
+          });
+          $("newTitle").value = "";
+          $("newChannel").value = "";
+          $("newSessionModal").classList.remove("open");
+          state.activeSessionId = res.session.session_id;
+          await loadOverview(true);
+          toast("已创建新会话");
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+
+      // Auth modal
+      $("authSubmitBtn").addEventListener("click", async () => {
+        state.apiToken = $("authTokenInput").value.trim();
+        sessionStorage.setItem("livescribe_token", state.apiToken);
+        $("authModal").classList.remove("open");
+        await loadOverview(false);
+      });
+
+      // FTS5 Global Search
+      let searchTimer = null;
+      const searchInput = $("searchInput");
+      const searchDropdown = $("searchDropdown");
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        const q = searchInput.value.trim();
+        if (!q) {
+          searchDropdown.classList.remove("open");
+          return;
+        }
+        searchTimer = setTimeout(async () => {
+          try {
+            const res = await apiFetch("/api/search?q=" + encodeURIComponent(q) + "&limit=12");
+            if (!res.hits || res.hits.length === 0) {
+              searchDropdown.innerHTML = '<div class="search-hit"><div class="search-hit-text" style="color:var(--text-soft);">未检索到匹配结果 (' + escapeHtml(res.engine) + ")</div></div>";
+            } else {
+              searchDropdown.innerHTML = res.hits
+                .map((h) =>
+                  '<div class="search-hit" data-sid="' + escapeHtml(h.session_id) + '" data-start="' + Number(h.start_sec || 0) + '" data-type="' + escapeHtml(h.type) + '">' +
+                    '<div class="search-hit-meta">' +
+                      '<span class="pill pill-accent">' + escapeHtml(h.timestamp_label) + "</span>" +
+                      "<strong>" + escapeHtml(h.title) + "</strong>" +
+                      "<span>" + escapeHtml(h.domain_pack) + "</span>" +
+                    "</div>" +
+                    '<div class="search-hit-text">' + escapeHtml(h.snippet) + "</div>" +
+                  "</div>"
+                )
+                .join("");
+              searchDropdown.querySelectorAll(".search-hit").forEach((el) => {
+                el.addEventListener("click", async () => {
+                  searchDropdown.classList.remove("open");
+                  await loadSession(el.dataset.sid);
+                  if (el.dataset.type === "insight") {
+                    setTab("insights");
+                  } else {
+                    jumpToTime(Number(el.dataset.start || 0));
+                  }
+                });
+              });
+            }
+            searchDropdown.classList.add("open");
+          } catch (_) {}
+        }, 160);
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-wrap")) {
+          searchDropdown.classList.remove("open");
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+          e.preventDefault();
+          searchInput.focus();
+        } else if (e.key === "Escape") {
+          searchDropdown.classList.remove("open");
+          $("newSessionModal").classList.remove("open");
+        }
+      });
+
+      // Periodic live auto-refresh guarded by session ID + request generation (prevents session-switch races)
+      let pollInFlight = false;
+      async function pollLiveUpdates() {
+        if (pollInFlight || !state.autoRefresh || document.hidden) return;
+        if ($("authModal").classList.contains("open") || $("newSessionModal").classList.contains("open")) return;
+        pollInFlight = true;
+        try {
+          const targetSid = state.activeSessionId;
+          const targetSeq = state.sessionRequestSeq;
+          const data = await apiFetch("/api/overview");
+          state.overview = data;
+          renderSidebar();
+          renderWorkers();
+          renderBuffer();
+          if (
+            targetSid &&
+            state.activeSessionId === targetSid &&
+            state.sessionRequestSeq === targetSeq &&
+            state.activeDetail &&
+            state.activeDetail.session &&
+            state.activeDetail.session.session_id === targetSid
+          ) {
+            const freshSess = data.sessions.find((s) => s.session_id === targetSid);
+            let needsRender = false;
+            if (freshSess && (
+              freshSess.status !== state.activeDetail.session.status ||
+              freshSess.updated_at !== state.activeDetail.session.updated_at ||
+              freshSess.total_segments !== state.activeDetail.session.total_segments
+            )) {
+              state.activeDetail.session = freshSess;
+              needsRender = true;
+            }
+            const segs = state.activeDetail.segments || [];
+            const maxId = segs.reduce((m, s) => Math.max(m, Number(s.id || 0)), 0);
+            const inc = await apiFetch(
+              "/api/sessions/" + encodeURIComponent(targetSid) + "/segments?after_id=" + maxId
+            );
+            // Discard stale response if the user switched sessions while awaiting!
+            if (
+              state.activeSessionId !== targetSid ||
+              state.sessionRequestSeq !== targetSeq ||
+              !state.activeDetail ||
+              !state.activeDetail.session ||
+              state.activeDetail.session.session_id !== targetSid
+            ) {
+              return;
+            }
+            if (inc.segments && inc.segments.length > 0) {
+              const existingIds = new Set(state.activeDetail.segments.map((s) => s.id));
+              const appended = inc.segments.filter((s) => !existingIds.has(s.id));
+              if (appended.length > 0) {
+                state.activeDetail.segments = state.activeDetail.segments
+                  .concat(appended)
+                  .sort((a, b) => (a.start_sec - b.start_sec) || (a.id - b.id));
+                needsRender = true;
+              }
+            }
+            if (needsRender) {
+              renderSessionDetail();
+            }
+          }
+        } catch (_) {
+          // Ignore transient poll errors silently
+        } finally {
+          pollInFlight = false;
+        }
+      }
+
+      setTab(state.activeTab);
+      loadOverview(false).catch(() => {});
+      setInterval(pollLiveUpdates, 3500);
+    })();
+  </script>
+</body>
+</html>

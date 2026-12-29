@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify zero-dependency source CLI
+        run: |
+          python -m livescribe --version
+          python -m livescribe --help
+
+      - name: Run full unittest suite (source tree)
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Install package and verify installed site-packages outside repo checkout
+        shell: python
+        run: |
+          import os, pathlib, subprocess, sys, tempfile
+          subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-deps", "."])
+          with tempfile.TemporaryDirectory() as tmp:
+              code = (
+                  "import pathlib, livescribe; "
+                  "from livescribe.glossary import GlossaryRegistry; "
+                  "pkg = pathlib.Path(livescribe.__file__).resolve().parent; "
+                  "assert 'site-packages' in str(pkg) or 'dist-packages' in str(pkg), f'Not installed: {pkg}'; "
+                  "reg = GlossaryRegistry(); "
+                  "assert len(reg.list_packs()) >= 4; "
+                  "assert (pkg / 'web' / 'index.html').is_file(); "
+                  "print('Verified installed package at:', pkg)"
+              )
+              subprocess.check_call([sys.executable, "-c", code], cwd=tmp)
+              subprocess.check_call(["livescribe", "--version"], cwd=tmp)

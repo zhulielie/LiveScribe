@@ -1,0 +1,57 @@
+services:
+  livescribe:
+    build: .
+    container_name: livescribe
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      LIVESCRIBE_HOST: "0.0.0.0"
+      LIVESCRIBE_PORT: "8765"
+      # Mandatory — Compose fails closed if LIVESCRIBE_API_TOKEN is unset or empty
+      LIVESCRIBE_API_TOKEN: "${LIVESCRIBE_API_TOKEN:?Set LIVESCRIBE_API_TOKEN in .env before starting}"
+      LIVESCRIBE_DATA_DIR: "/data"
+      LIVESCRIBE_BUFFER_DIR: "/dev/shm/livescribe_buffer"
+      LIVESCRIBE_MAX_DISK_MB: "${LIVESCRIBE_MAX_DISK_MB:-512}"
+      LIVESCRIBE_AUTO_CLEANUP: "true"
+      LIVESCRIBE_ASR_BACKEND: "${LIVESCRIBE_ASR_BACKEND:-openai_api}"
+      LIVESCRIBE_ASR_API_BASE: "${LIVESCRIBE_ASR_API_BASE:-https://api.openai.com/v1}"
+      LIVESCRIBE_ASR_API_KEY: "${LIVESCRIBE_ASR_API_KEY:-}"
+      LIVESCRIBE_LLM_BASE_URL: "${LIVESCRIBE_LLM_BASE_URL:-}"
+      LIVESCRIBE_LLM_API_KEY: "${LIVESCRIBE_LLM_API_KEY:-}"
+      LIVESCRIBE_LLM_MODEL: "${LIVESCRIBE_LLM_MODEL:-gpt-4o-mini}"
+    volumes:
+      - livescribe_data:/data
+      # Optional: mount an external recorder directory (e.g. DouyinLiveRecorder downloads)
+      # - ./watch_media:/watch:ro
+    tmpfs:
+      - /dev/shm/livescribe_buffer:rw,noexec,nosuid,size=768m
+
+  # Optional LAN API worker profile: `docker compose --profile worker up -d`
+  livescribe-worker:
+    build: .
+    profiles: ["worker"]
+    depends_on:
+      - livescribe
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    environment:
+      LIVESCRIBE_ASR_BACKEND: "${LIVESCRIBE_ASR_BACKEND:-openai_api}"
+      LIVESCRIBE_ASR_API_BASE: "${LIVESCRIBE_ASR_API_BASE:-https://api.openai.com/v1}"
+      LIVESCRIBE_ASR_API_KEY: "${LIVESCRIBE_ASR_API_KEY:-}"
+    command:
+      - "worker"
+      - "--server"
+      - "http://livescribe:8765"
+      - "--token"
+      - "${LIVESCRIBE_API_TOKEN:?Set LIVESCRIBE_API_TOKEN in .env before starting}"
+      - "--worker-id"
+      - "docker-worker-01"
+      - "--gpu-class"
+      - "Container API Worker"
+      - "--gpu-score"
+      - "100"
+
+volumes:
+  livescribe_data:
